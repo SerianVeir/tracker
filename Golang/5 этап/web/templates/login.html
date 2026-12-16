@@ -1,0 +1,29 @@
+{{define "login"}}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход</title>
+    <style>
+        body { font-family: sans-serif; max-width: 420px; margin: 50px auto; padding: 0 16px; }
+        label { display: block; margin: 14px 0 5px; }
+        input { box-sizing: border-box; width: 100%; padding: 9px; }
+        button { margin-top: 18px; padding: 10px 16px; }
+        .error { color: #b00020; }
+    </style>
+</head>
+<body>
+    <h1>Вход в аккаунт</h1>
+    {{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+    <form action="/login" method="POST">
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" value="{{.Email}}" required autocomplete="email">
+        <label for="password">Пароль</label>
+        <input id="password" type="password" name="password" required autocomplete="current-password">
+        <button type="submit">Войти</button>
+    </form>
+    <p>Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+</body>
+</html>
+{{end}}

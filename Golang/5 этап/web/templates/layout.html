@@ -1,0 +1,49 @@
+{{define "layout"}}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Учёт личных трат</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; color: #222; }
+        header { margin-bottom: 28px; }
+        nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        nav a { text-decoration: none; color: #1457a6; }
+        nav form { margin: 0; }
+        main { max-width: 1000px; }
+        table { border-collapse: collapse; width: 100%; margin: 20px 0; }
+        th, td { border: 1px solid #ccc; padding: 9px; text-align: left; }
+        th { background: #f4f4f4; }
+        .form-group { margin: 10px 12px 10px 0; }
+        .filter-form { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
+        input, select, button { padding: 8px; }
+        button { cursor: pointer; }
+        footer { margin-top: 40px; color: #777; }
+        @media (max-width: 650px) {
+            body { margin: 12px; }
+            table { font-size: 14px; }
+            th, td { padding: 6px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Мои расходы</h1>
+        <nav>
+            <a href="/">Главная</a>
+            <a href="/about">О проекте</a>
+            <form action="/logout" method="POST">
+                <button type="submit">Выйти</button>
+            </form>
+        </nav>
+    </header>
+    <main>
+        {{template "content" .}}
+    </main>
+    <footer>
+        <p>Учебный проект на Go</p>
+    </footer>
+</body>
+</html>
+{{end}}
