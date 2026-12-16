@@ -1,0 +1,31 @@
+{{define "login"}}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="auth-page">
+    <main class="auth-card">
+        <a class="brand auth-brand" href="/">Учёт личных трат</a>
+        <p class="eyebrow">С возвращением</p>
+        <h1>Вход в аккаунт</h1>
+        {{if .Error}}<p class="alert alert-error">{{.Error}}</p>{{end}}
+        <form action="/login" method="POST" class="form-grid single-column">
+            <div class="form-field">
+                <label for="email">Email</label>
+                <input id="email" type="email" name="email" value="{{.Email}}" required autocomplete="email">
+            </div>
+            <div class="form-field">
+                <label for="password">Пароль</label>
+                <input id="password" type="password" name="password" required autocomplete="current-password">
+            </div>
+            <button class="button button-full" type="submit">Войти</button>
+        </form>
+        <p class="auth-switch">Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+    </main>
+</body>
+</html>
+{{end}}

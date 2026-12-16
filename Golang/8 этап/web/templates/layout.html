@@ -1,0 +1,31 @@
+{{define "layout"}}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Учёт личных трат</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="site-shell">
+        <header class="site-header">
+            <a class="brand" href="/">Учёт личных трат</a>
+            <nav class="main-nav">
+                <a href="/">Главная</a>
+                <a href="/stats">Статистика</a>
+                <a href="/export/csv">Экспорт CSV</a>
+                <a href="/about">О проекте</a>
+                <form action="/logout" method="POST">
+                    <button class="button button-secondary" type="submit">Выйти</button>
+                </form>
+            </nav>
+        </header>
+        <main class="page-content">
+            {{template "content" .}}
+        </main>
+        <footer class="site-footer">Учебный проект на Go</footer>
+    </div>
+</body>
+</html>
+{{end}}

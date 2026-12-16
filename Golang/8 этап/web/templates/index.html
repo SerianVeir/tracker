@@ -1,0 +1,111 @@
+{{define "content"}}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Личный кабинет</p>
+        <h1>Список трат</h1>
+        <p class="muted">Управляйте расходами, категориями и периодами.</p>
+    </div>
+    <a class="button" href="/export/csv">Скачать CSV</a>
+</section>
+
+<section class="panel">
+    <h2>Фильтрация</h2>
+    <form action="/" method="GET" class="form-grid filter-grid">
+        <div class="form-field">
+            <label for="category">Категория</label>
+            <select id="category" name="category">
+                <option value="">Все категории</option>
+                {{range .Categories}}
+                <option value="{{.ID}}" {{if eq $.SelectedCategoryID .ID}}selected{{end}}>{{.Name}}</option>
+                {{end}}
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="from">Дата от</label>
+            <input id="from" type="date" name="from" value="{{.DateFrom}}">
+        </div>
+        <div class="form-field">
+            <label for="to">Дата до</label>
+            <input id="to" type="date" name="to" value="{{.DateTo}}">
+        </div>
+        <div class="form-actions">
+            <button class="button" type="submit">Применить</button>
+            <a class="button button-secondary" href="/">Сбросить</a>
+        </div>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="section-heading">
+        <h2>Ваши расходы</h2>
+        <span class="muted">{{len .Expenses}} записей</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Описание</th>
+                    <th>Категория</th>
+                    <th>Сумма</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Expenses}}
+                <tr>
+                    <td data-label="Дата">{{.Date.Format "2006-01-02"}}</td>
+                    <td data-label="Описание">{{.Description}}</td>
+                    <td data-label="Категория"><span class="category-pill">{{.CategoryName}}</span></td>
+                    <td data-label="Сумма" class="amount-cell">{{printf "%.2f" .Amount}} руб.</td>
+                    <td data-label="Действия" class="actions-cell">
+                        <a href="/edit?id={{.ID}}">Изменить</a>
+                        <form action="/delete" method="POST" class="inline-form">
+                            <input type="hidden" name="id" value="{{.ID}}">
+                            <button class="link-button danger-link" type="submit" onclick="return confirm('Точно удалить эту трату?')">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+                {{else}}
+                <tr>
+                    <td colspan="5" class="empty-state">Трат по выбранным условиям не найдено</td>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel form-panel">
+    <h2>Добавить трату</h2>
+    {{if .FormError}}
+    <p class="alert alert-error" role="alert">{{.FormError}}</p>
+    {{end}}
+    <form action="/expenses" method="POST" class="form-grid">
+        <div class="form-field">
+            <label for="amount">Сумма</label>
+            <input id="amount" type="text" inputmode="decimal" name="amount" value="{{.FormAmount}}" placeholder="Например, 450.00" required>
+        </div>
+        <div class="form-field">
+            <label for="description">Описание</label>
+            <input id="description" type="text" name="description" maxlength="200" value="{{.FormDescription}}" placeholder="На что потрачено" required>
+        </div>
+        <div class="form-field">
+            <label for="date">Дата</label>
+            <input id="date" type="date" name="date" value="{{.FormDate}}" required>
+        </div>
+        <div class="form-field">
+            <label for="new-category">Категория</label>
+            <select id="new-category" name="category_id" required>
+                <option value="" {{if eq $.FormCategoryID 0}}selected{{end}}>Выберите категорию</option>
+                {{range .Categories}}
+                <option value="{{.ID}}" {{if eq $.FormCategoryID .ID}}selected{{end}}>{{.Name}}</option>
+                {{end}}
+            </select>
+        </div>
+        <div class="form-actions form-actions-full">
+            <button class="button" type="submit">Добавить расход</button>
+        </div>
+    </form>
+</section>
+{{end}}

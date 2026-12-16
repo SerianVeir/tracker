@@ -1,0 +1,61 @@
+{{define "edit"}}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Редактирование траты</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="site-shell narrow-shell">
+        <header class="site-header">
+            <a class="brand" href="/">Учёт личных трат</a>
+            <nav class="main-nav">
+                <a href="/">Главная</a>
+                <a href="/stats">Статистика</a>
+                <a href="/export/csv">Экспорт CSV</a>
+                <form action="/logout" method="POST"><button class="button button-secondary" type="submit">Выйти</button></form>
+            </nav>
+        </header>
+        <main class="page-content">
+            <section class="panel form-panel">
+                <p class="eyebrow">Изменение записи</p>
+                <h1>Редактировать трату</h1>
+                {{if .Error}}
+                <p class="alert alert-error" role="alert">{{.Error}}</p>
+                {{end}}
+                <form action="/update" method="POST" class="form-grid single-column">
+                    <input type="hidden" name="id" value="{{.Expense.ID}}">
+                    <div class="form-field">
+                        <label for="amount">Сумма</label>
+                        <input id="amount" type="text" inputmode="decimal" name="amount" value="{{.Amount}}" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="description">Описание</label>
+                        <input id="description" type="text" name="description" maxlength="200" value="{{.Description}}" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="date">Дата</label>
+                        <input id="date" type="date" name="date" value="{{.Date}}" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="category">Категория</label>
+                        <select id="category" name="category_id" required>
+                            <option value="" {{if eq .CategoryID 0}}selected{{end}}>Выберите категорию</option>
+                            {{range .Categories}}
+                            <option value="{{.ID}}" {{if eq $.CategoryID .ID}}selected{{end}}>{{.Name}}</option>
+                            {{end}}
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button class="button" type="submit">Сохранить</button>
+                        <a class="button button-secondary" href="/">Отмена</a>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</body>
+</html>
+{{end}}
