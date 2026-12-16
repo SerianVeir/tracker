@@ -1,0 +1,21 @@
+{{define "error500"}}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ошибка сервера</title>
+    <style>
+        body { font-family: sans-serif; margin: 40px auto; padding: 0 16px; max-width: 650px; color: #222; text-align: center; }
+        h1 { font-size: 48px; margin-bottom: 8px; }
+        a { color: #1457a6; }
+    </style>
+</head>
+<body>
+    <h1>500</h1>
+    <h2>Внутренняя ошибка сервера</h2>
+    <p>Во время обработки запроса произошла ошибка. Попробуйте повторить действие позже.</p>
+    <p><a href="/">Вернуться на главную</a></p>
+</body>
+</html>
+{{end}}

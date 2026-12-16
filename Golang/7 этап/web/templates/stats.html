@@ -1,0 +1,149 @@
+{{define "stats"}}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Статистика расходов</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: sans-serif; margin: 20px; color: #222; }
+        header { margin-bottom: 28px; }
+        nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        nav a { text-decoration: none; color: #1457a6; }
+        nav form { margin: 0; }
+        main { max-width: 1100px; }
+        .filters { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
+        .filters label { display: block; margin-bottom: 5px; }
+        input, button { padding: 8px; }
+        button { cursor: pointer; }
+        .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+        .chart-card { border: 1px solid #ddd; border-radius: 8px; padding: 16px; min-width: 0; }
+        .chart-wrap { position: relative; height: 330px; }
+        .message { color: #666; min-height: 24px; }
+        @media (max-width: 750px) { body { margin: 12px; } .charts { grid-template-columns: 1fr; } .chart-wrap { height: 280px; } }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Статистика расходов</h1>
+        <nav>
+            <a href="/">Главная</a>
+            <a href="/stats">Статистика</a>
+            <a href="/about">О проекте</a>
+            <form action="/logout" method="POST"><button type="submit">Выйти</button></form>
+        </nav>
+    </header>
+    <main>
+        <section class="filters">
+            <div>
+                <label for="date-from">Период с</label>
+                <input id="date-from" type="date" value="{{.DateFrom}}">
+            </div>
+            <div>
+                <label for="date-to">Период по</label>
+                <input id="date-to" type="date" value="{{.DateTo}}">
+            </div>
+            <div>
+                <button id="apply-period" type="button">Применить период</button>
+                <button id="reset-period" type="button">Сбросить</button>
+            </div>
+            <div>
+                <label for="year">Год для помесячной статистики</label>
+                <input id="year" type="number" min="1" max="9999" value="{{.Year}}">
+            </div>
+            <button id="apply-year" type="button">Показать год</button>
+        </section>
+        <div id="message" class="message" role="status"></div>
+        <section class="charts">
+            <div class="chart-card">
+                <h2>Расходы по категориям</h2>
+                <p>Распределение расходов за выбранный период.</p>
+                <div class="chart-wrap"><canvas id="category-chart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h2>Расходы по месяцам</h2>
+                <p>Общая сумма расходов за каждый месяц выбранного года.</p>
+                <div class="chart-wrap"><canvas id="month-chart"></canvas></div>
+            </div>
+        </section>
+    </main>
+    <script>
+        const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+        const message = document.getElementById("message");
+        let categoryChart;
+        let monthChart;
+
+        async function loadCategoryStats() {
+            const params = new URLSearchParams();
+            const from = document.getElementById("date-from").value;
+            const to = document.getElementById("date-to").value;
+            if (from) params.set("from", from);
+            if (to) params.set("to", to);
+            const response = await fetch("/api/stats/by-category?" + params.toString());
+            if (!response.ok) throw new Error("Не удалось загрузить статистику по категориям");
+            const data = await response.json();
+            const labels = data.map(item => item.category);
+            const values = data.map(item => item.total);
+            if (categoryChart) categoryChart.destroy();
+            categoryChart = new Chart(document.getElementById("category-chart"), {
+                type: "pie",
+                data: { labels, datasets: [{ data: values }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: context => context.label + ": " + Number(context.raw).toFixed(2) + " руб." } } } }
+            });
+        }
+
+        async function loadMonthStats() {
+            const year = document.getElementById("year").value;
+            const response = await fetch("/api/stats/by-month?year=" + encodeURIComponent(year));
+            if (!response.ok) throw new Error("Не удалось загрузить статистику по месяцам");
+            const data = await response.json();
+            const totals = new Map(data.map(item => [item.month, item.total]));
+            const values = monthNames.map((_, index) => totals.get(String(index + 1).padStart(2, "0")) || 0);
+            if (monthChart) monthChart.destroy();
+            monthChart = new Chart(document.getElementById("month-chart"), {
+                type: "bar",
+                data: { labels: monthNames, datasets: [{ label: "Расходы, руб.", data: values }] },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+            });
+        }
+
+        async function loadAll() {
+            message.textContent = "Загрузка статистики...";
+            try {
+                await Promise.all([loadCategoryStats(), loadMonthStats()]);
+                message.textContent = "";
+            } catch (error) {
+                message.textContent = error.message;
+            }
+        }
+
+        document.getElementById("apply-period").addEventListener("click", async () => {
+            const from = document.getElementById("date-from").value;
+            const to = document.getElementById("date-to").value;
+            if (from && to && from > to) {
+                message.textContent = "Дата начала не может быть позже даты окончания";
+                return;
+            }
+            message.textContent = "";
+            try { await loadCategoryStats(); } catch (error) { message.textContent = error.message; }
+        });
+        document.getElementById("reset-period").addEventListener("click", async () => {
+            document.getElementById("date-from").value = "";
+            document.getElementById("date-to").value = "";
+            try { await loadCategoryStats(); message.textContent = ""; } catch (error) { message.textContent = error.message; }
+        });
+        document.getElementById("apply-year").addEventListener("click", async () => {
+            const year = Number(document.getElementById("year").value);
+            if (!Number.isInteger(year) || year < 1 || year > 9999) {
+                message.textContent = "Укажите корректный год";
+                return;
+            }
+            try { await loadMonthStats(); message.textContent = ""; } catch (error) { message.textContent = error.message; }
+        });
+
+        loadAll();
+    </script>
+</body>
+</html>
+{{end}}

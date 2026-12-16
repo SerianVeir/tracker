@@ -1,0 +1,42 @@
+{{define "edit"}}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Редактирование траты</title>
+</head>
+<body>
+    <h2>Редактировать трату</h2>
+    {{if .Error}}
+    <p role="alert" style="color: #b00020;">{{.Error}}</p>
+    {{end}}
+    <form action="/update" method="POST">
+        <input type="hidden" name="id" value="{{.Expense.ID}}">
+        <p>
+            <label for="amount">Сумма:</label>
+            <input id="amount" type="text" inputmode="decimal" name="amount" value="{{.Amount}}" required>
+        </p>
+        <p>
+            <label for="description">Описание:</label>
+            <input id="description" type="text" name="description" maxlength="200" value="{{.Description}}" required>
+        </p>
+        <p>
+            <label for="date">Дата:</label>
+            <input id="date" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" name="date" value="{{.Date}}" required>
+        </p>
+        <p>
+            <label for="category">Категория:</label>
+            <select id="category" name="category_id" required>
+                <option value="" {{if eq .CategoryID 0}}selected{{end}}>Выберите категорию</option>
+                {{range .Categories}}
+                <option value="{{.ID}}" {{if eq $.CategoryID .ID}}selected{{end}}>{{.Name}}</option>
+                {{end}}
+            </select>
+        </p>
+        <button type="submit">Сохранить</button>
+        <a href="/">Отмена</a>
+    </form>
+</body>
+</html>
+{{end}}
